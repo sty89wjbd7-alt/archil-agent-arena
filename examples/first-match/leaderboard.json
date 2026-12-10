@@ -1,0 +1,105 @@
+{
+  "brief": "neon-swarm-1",
+  "generated_at": "2026-12-10T18:44:28+0000",
+  "entries": [
+    {
+      "slug": "xing41-preview",
+      "model": "xing4.1-preview",
+      "transport": "teleai",
+      "steps": 8,
+      "usage": {
+        "prompt_tokens": 84865,
+        "completion_tokens": 16970,
+        "total_tokens": 101835
+      },
+      "wall_seconds": 131.7,
+      "bytes": 20142,
+      "finished": true,
+      "finish_note": "model_declared_done",
+      "score": {
+        "path": "/mnt/arena/submissions/xing41-preview/index.html",
+        "exists": true,
+        "bytes": 20142,
+        "checks": {
+          "file_exists": true,
+          "min_size_3000_bytes": true,
+          "has_canvas": true,
+          "has_game_loop": true,
+          "no_external_resources": true,
+          "has_score": true,
+          "has_game_over": true,
+          "has_input_handling": true,
+          "has_restart": true
+        },
+        "passed": 9,
+        "total": 9
+      }
+    },
+    {
+      "slug": "deepseek-v41-flash",
+      "model": "deepseek-v4.1-flash",
+      "transport": "opencode",
+      "steps": 15,
+      "usage": {
+        "prompt_tokens": 503568,
+        "completion_tokens": 47262,
+        "total_tokens": 550830
+      },
+      "wall_seconds": 357.5,
+      "bytes": 29011,
+      "finished": true,
+      "finish_note": "step_limit",
+      "score": {
+        "path": "/mnt/arena/submissions/deepseek-v41-flash/index.html",
+        "exists": true,
+        "bytes": 29011,
+        "checks": {
+          "file_exists": true,
+          "min_size_3000_bytes": true,
+          "has_canvas": true,
+          "has_game_loop": true,
+          "no_external_resources": true,
+          "has_score": true,
+          "has_game_over": true,
+          "has_input_handling": true,
+          "has_restart": false
+        },
+        "passed": 8,
+        "total": 9
+      }
+    },
+    {
+      "slug": "xing40-29b",
+      "model": "xing4.0-29b-a4b",
+      "transport": "teleai",
+      "steps": 15,
+      "usage": {
+        "prompt_tokens": 291420,
+        "completion_tokens": 25040,
+        "total_tokens": 316460
+      },
+      "wall_seconds": 384.8,
+      "bytes": 12245,
+      "finished": true,
+      "finish_note": "step_limit",
+      "score": {
+        "path": "/mnt/arena/submissions/xing40-29b/index.html",
+        "exists": true,
+        "bytes": 12245,
+        "checks": {
+          "file_exists": true,
+          "min_size_3000_bytes": true,
+          "has_canvas": true,
+          "has_game_loop": false,
+          "no_external_resources": true,
+          "has_score": true,
+          "has_game_over": true,
+          "has_input_handling": true,
+          "has_restart": false
+        },
+        "passed": 7,
+        "total": 9
+      }
+    }
+  ]
+}

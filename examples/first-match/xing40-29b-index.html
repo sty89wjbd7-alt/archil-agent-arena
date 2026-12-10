@@ -1,0 +1,404 @@
+ I'll complete the game — my earlier draft was cut off mid-code. I'll write the full, polished version now, then verify it. <tool_call> write_file<param_key>path</param_key><param_value>/working/index.html</param_value><param_key>content</param_key><param_value><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON SWARM</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#03030a;overflow:hidden;}
+  canvas{display:block;cursor:none;}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script>
+(function(){
+  "use strict";
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+  var W=0, H=0;
+  function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+
+  // ---- State ----
+  var state='playing';     // playing | gameover
+  var score=0, highScore=0, lives=3, elapsed=0;
+  var spawnTimer=0, damageFlash=0, shake=0;
+  var baseSpawn=1400;
+  var player, bullets, enemies, particles, floatTexts;
+  var mx=0, my=0;                 // mouse pos
+  var keys={};
+  var aim={x:1,y:0};              // firing direction
+  var useKB=false;
+
+  function resetGame(){
+    score=0; lives=3; elapsed=0; spawnTimer=0;
+    damageFlash=0; shake=0;
+    bullets=[]; enemies=[]; particles=[]; floatTexts=[];
+    player={
+      x:W/2, y:H/2, r:13, speed:0.22, vx:0, vy:0,
+      invuln:0, cd:0, rate:120, hue:185, alive:true
+    };
+    mx=W/2; my=H/2;
+    aim={x:1,y:0}; useKB=false; keys._=true;
+  }
+
+  // ---- Input ----
+  canvas.addEventListener('mousemove',function(e){
+    var r=canvas.getBoundingClientRect();
+    mx=e.clientX-r.left; my=e.clientY-r.top;
+  });
+  window.addEventListener('keydown',function(e){
+    var k=e.key.toLowerCase();
+    keys[k]=true;
+    if(['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(e.key)>=0) e.preventDefault();
+    if((k==='r'||k===' ') && state==='gameover') startGame();
+  });
+  window.addEventListener('keyup',function(e){ keys[e.key.toLowerCase()]=false; });
+  canvas.addEventListener('mousedown',function(){ if(state!=='playing') startGame(); });
+  function startGame(){ resetGame(); state='playing'; }
+
+  // ---- Helpers ----
+  function explode(x,y,hue,big){
+    var n= big?20:10;
+    for(var i=0;i<n;i++){
+      var a=Math.random()*Math.PI*2, s=40+Math.random()*(big?220:140);
+      particles.push({
+        x:x,y:y, vx:Math.cos(a)*s, vy:Math.sin(a)*s,
+        life:0.5+Math.random()*0.6, max:1,
+        size:2+Math.random()*2.5, hue:hue+(Math.random()*40-20)
+      });
+    }
+  }
+  function spark(x,y,hue,n){
+    for(var i=0;i<n;i++){
+      var a=Math.random()*Math.PI*2, s=30+Math.random()*70;
+      particles.push({
+        x:x,y:y, vx:Math.cos(a)*s, vy:Math.sin(a)*s,
+        life:0.3+Math.random()*0.2, max:0.5,
+        size:1.5+Math.random()*1.5, hue:hue+(Math.random()*30-15)
+      });
+    }
+  }
+  function starPath(cx,cy,spikes,outer,inner){
+    var rot=-Math.PI/2, step=Math.PI/spikes, p=1;
+    ctx.beginPath();
+    ctx.moveTo(cx+Math.cos(rot)*outer, cy+Math.sin(rot)*outer);
+    for(var i=0;i<spikes;i++){
+      rot+=step; ctx.lineTo(cx+Math.cos(rot)*inner, cy+Math.sin(rot)*inner);
+      rot+=step; ctx.lineTo(cx+Math.cos(rot)*outer, cy+Math.sin(rot)*outer);
+    }
+    ctx.closePath();
+  }
+
+  // ---- Spawning ----
+  function spawnEnemy(){
+    var side=Math.floor(Math.random()*4), x,y;
+    var m=40;
+    if(side===0){x=Math.random()*W; y=-m;}
+    else if(side===1){x=W+m; y=Math.random()*H;}
+    else if(side===2){x=Math.random()*W; y=H+m;}
+    else {x=-m; y=Math.random()*H;}
+
+    var t=Math.random(), type;
+    if(t<0.55) type='circle';
+    else if(t<0.85) type='tri';
+    else type='sq';
+
+    var hp = type==='tri'?2:1;
+    var r = type==='tri'?13:(type==='sq'?12:10);
+    var hues=[320,280,200,340];
+    enemies.push({
+      x:x,y:y,r:r,type:type,hp:hp,maxHp:hp,
+      hue:hues[Math.floor(Math.random()*hues.length)],
+      spin:Math.random()*Math.PI*2, spd:(Math.random()-0.5)*0.1,
+      wob:Math.random()*Math.PI*2, wv:0.05+Math.random()*0.05,
+      age:0
+    });
+  }
+
+  function killEnemy(i){
+    var e=enemies[i];
+    explode(e.x,e.y,e.hue,true);
+    enemies.splice(i,1);
+    var gain=10*e.maxHp;
+    score+=gain;
+    floatTexts.push({x:e.x,y:e.y-12,text:'+'+gain,life:0.7,max:0.7,hue:e.hue,size:13});
+  }
+
+  function loseLife(){
+    lives--;
+    player.invuln=1.3;
+    damageFlash=0.45;
+    shake=14;
+    if(lives<=0){
+      lives=0; state='gameover';
+      if(score>highScore) highScore=score;
+    }
+  }
+
+  // ---- Update ----
+  function update(dt){
+    if(state!=='playing') return;
+    elapsed+=dt;
+    var diff=1+elapsed/25000;                       // ramp over ~25s
+    var si=Math.max(340, baseSpawn/diff);
+
+    // player movement
+    var kx=0,ky=0;
+    if(keys['a']||keys['arrowleft'])kx-=1;
+    if(keys['d']||keys['arrowright'])kx+=1;
+    if(keys['w']||keys['arrowup'])ky-=1;
+    if(keys['s']||keys['arrowdown'])ky+=1;
+    if(kx||ky){
+      useKB=true;
+      var L=Math.hypot(kx,ky); kx/=L; ky/=L;
+      player.vx=kx*540; player.vy=ky*540;
+    } else if(!useKB){
+      player.x+=(mx-player.x)*player.speed;
+      player.y+=(my-player.y)*player.speed;
+    }
+    player.x+=player.vx*dt; player.y+=player.vy*dt;
+    player.vx*=0.82; player.vy*=0.82;
+    player.x=Math.max(player.r,Math.min(W-player.r,player.x));
+    player.y=Math.max(player.r,Math.min(H-player.r,player.y));
+
+    // aim toward mouse (lead gives firing vector when lagging)
+    var dx=mx-player.x, dy=my-player.y;
+    if(dx*dx+dy*dy>25) aim={x:dx,y:dy};
+    var al=Math.hypot(aim.x,aim.y);
+    if(al>0.001){aim.x/=al; aim.y/=al;}
+
+    // auto-fire
+    player.cd-=dt*1000;
+    if(player.cd<=0){
+      player.cd=player.rate;
+      bullets.push({
+        x:player.x+aim.x*player.r, y:player.y+aim.y*player.r,
+        vx:aim.x*620, vy:aim.y*620, life:1.2, r:3, hue:player.hue
+      });
+    }
+
+    // spawn waves
+    spawnTimer-=dt*1000;
+    if(spawnTimer<=0){
+      spawnTimer=si;
+      spawnEnemy();
+      if(diff>1.6 && Math.random()<0.3) spawnEnemy();
+    }
+
+    // bullets
+    for(var bi=bullets.length-1;bi>=0;bi--){
+      var b=bullets[bi];
+      b.x+=b.vx*dt; b.y+=b.vy*dt; b.life-=dt;
+      if(b.life<=0||b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){ bullets.splice(bi,1); continue; }
+      var hit=false;
+      for(var ei=enemies.length-1;ei>=0;ei--){
+        var e=enemies[ei], ex=b.x-e.x, ey=b.y-e.y;
+        if(ex*ex+ey*ey < (e.r+b.r)*(e.r+b.r)){
+          bullets.splice(bi,1); hit=true;
+          e.hp-=1; spark(b.x,b.y,e.hue,5);
+          if(e.hp<=0) killEnemy(ei);
+          break;
+        }
+      }
+      if(hit) continue;
+    }
+
+    // enemies
+    for(var i=enemies.length-1;i>=0;i--){
+      var en=enemies[i];
+      en.age+=dt;
+      var edx=player.x-en.x, edy=player.y-en.y, dist=Math.hypot(edx,edy)||1;
+      var tx=edx/dist, ty=edy/dist;
+      en.wob+=en.wv;
+      en.vx+=(tx*90+Math.cos(en.wob)*0.35-en.vx)*0.06;
+      en.vy+=(ty*90+Math.sin(en.wob)*0.35-en.vy)*0.06;
+      en.x+=en.vx*dt; en.y+=en.vy*dt;
+      en.spin+=en.spd;
+
+      if(player.invuln<=0){
+        var pcx=en.x-player.x, pcy=en.y-player.y;
+        if(pcx*pcx+pcy*pcy < (en.r+player.r)*(en.r+player.r)){
+          loseLife();
+          explode(en.x,en.y,en.hue,true);
+          var ang=Math.atan2(pcy,pcx);
+          en.x+=Math.cos(ang)*34; en.y+=Math.sin(ang)*34;
+        }
+      }
+      if(en.x<-120||en.x>W+120||en.y<-120||en.y>H+120) enemies.splice(i,1);
+    }
+
+    // particles
+    for(var pi=particles.length-1;pi>=0;pi--){
+      var p=particles[pi];
+      p.x+=p.vx*dt; p.y+=p.vy*dt;
+      p.vx*=0.94; p.vy*=0.94;
+      p.life-=dt;
+      if(p.life<=0) particles.splice(pi,1);
+    }
+    // float texts
+    for(var fi=floatTexts.length-1;fi>=0;fi--){
+      var f=floatTexts[fi];
+      f.y-=32*dt; f.life-=dt;
+      if(f.life<=0) floatTexts.splice(fi,1);
+    }
+
+    if(player.invuln>0) player.invuln-=dt;
+    if(damageFlash>0) damageFlash-=dt;
+    if(shake>0) shake-=dt*60;
+
+    // perf caps
+    if(enemies.length>260) enemies.splice(0,enemies.length-260);
+    if(bullets.length>60) bullets.splice(0,bullets.length-60);
+    if(particles.length>360) particles.splice(0,particles.length-360);
+
+    // cursor visibility
+    canvas.style.cursor = state==='gameover'?'pointer':'none';
+  }
+
+  // ---- Render ----
+  function render(){
+    ctx.save();
+    if(shake>0){
+      ctx.translate((Math.random()-0.5)*shake*0.6,(Math.random()-0.5)*shake*0.6);
+    }
+    // bg
+    ctx.fillStyle='#03030a';
+    ctx.fillRect(-30,-30,W+60,H+60);
+    drawGrid();
+
+    if(state==='playing'||state==='gameover'){
+      drawParticles();
+      drawAimLine();
+      drawEnemies();
+      drawBullets();
+      drawPlayer();
+      drawFloatTexts();
+      drawHUD();
+      if(damageFlash>0){
+        ctx.fillStyle='rgba(255,40,40,'+Math.min(0.5,damageFlash)+')';
+        ctx.fillRect(0,0,W,H);
+      }
+    }
+    ctx.restore();
+
+    if(state==='gameover') drawGameOver();
+  }
+
+  function drawGrid(){
+    ctx.save();
+    ctx.strokeStyle='rgba(60,80,160,0.10)';
+    ctx.lineWidth=1;
+    var g=46;
+    for(var x=-g;x<W+g;x+=g){
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+    }
+    for(var y=-g;y<H+g;y+=g){
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawParticles(){
+    for(var i=0;i<particles.length;i++){
+      var p=particles[i], a=Math.max(0,p.life/p.max);
+      ctx.globalAlpha=a;
+      ctx.fillStyle='hsl('+p.hue+',100%,65%)';
+      ctx.shadowColor='hsl('+p.hue+',100%,60%)';
+      ctx.shadowBlur=8;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fill();
+    }
+    ctx.globalAlpha=1; ctx.shadowBlur=0;
+  }
+
+  function drawAimLine(){
+    if(state!=='playing'||useKB) return;
+    ctx.save();
+    ctx.globalAlpha=0.18;
+    ctx.strokeStyle='hsl('+player.hue+',100%,70%)';
+    ctx.lineWidth=1.5;
+    ctx.setLineDash([4,8]);
+    ctx.beginPath();
+    ctx.moveTo(player.x,player.y);
+    ctx.lineTo(player.x+aim.x*120, player.y+aim.y*120);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  function drawEnemies(){
+    for(var i=0;i<enemies.length;i++){
+      var e=enemies[i];
+      ctx.save();
+      ctx.shadowColor='hsl('+e.hue+',100%,60%)';
+      ctx.shadowBlur=14;
+      ctx.strokeStyle='hsl('+e.hue+',100%,70%)';
+      ctx.fillStyle='hsla('+e.hue+',100%,60%,0.18)';
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      if(e.type==='circle'){
+        ctx.arc(e.x,e.y,e.r,0,Math.PI*2);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(e.x,e.y,e.r*0.5,0,Math.PI*2);
+        ctx.stroke();
+      } else if(e.type==='sq'){
+        var s=e.r*1.6;
+        ctx.translate(e.x,e.y); ctx.rotate(e.spin);
+        ctx.rect(-s/2,-s/2,s,s);
+        ctx.fill(); ctx.stroke();
+        ctx.setTransform(1,0,0,1,0,0);
+      } else {
+        ctx.translate(e.x,e.y); ctx.rotate(e.spin);
+        ctx.moveTo(e.r,0);
+        ctx.lineTo(-e.r*0.7,-e.r*0.8);
+        ctx.lineTo(-e.r*0.7,e.r*0.8);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.setTransform(1,0,0,1,0,0);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawBullets(){
+    for(var i=0;i<bullets.length;i++){
+      var b=bullets[i];
+      ctx.save();
+      ctx.shadowColor='hsl('+b.hue+',100%,60%)';
+      ctx.shadowBlur=14;
+      ctx.fillStyle='hsl('+b.hue+',100%,80%)';
+      ctx.beginPath();
+      ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawPlayer(){
+    if(!player.alive) return;
+    var blink=player.invuln>0 && Math.floor(player.invuln*14)%2===0;
+    if(blink) return;
+    ctx.save();
+    ctx.shadowColor='hsl('+player.hue+',100%,60%)';
+    ctx.shadowBlur=26;
+    ctx.fillStyle='hsl('+player.hue+',100%,72%)';
+    starPath(player.x,player.y,5,player.r,player.r*0.45);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle='#ffffff';
+    ctx.shadowColor='hsl('+player.hue+',100%,85%)';
+    ctx.shadowBlur=20;
+    ctx.beginPath();
+    ctx.arc(player.x,player.y,player.r*0.32,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFloatTexts(){
+    for(var i=0;i<floatTexts.length;i++){
+      var f=floatTexts[i],
