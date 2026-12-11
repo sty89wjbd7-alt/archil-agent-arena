@@ -75,6 +75,18 @@ model `claude-opus-5.5`, effort `max` (the highest of the CLI's five tiers).
 
 See `run_kiro3.py` for the runner and `examples/third-match/` for the record.
 
+## One brief, two arenas
+
+Matches 1–3 ran on `briefs/neon-swarm-1.md`, a simplified brief written for
+this arena. From match 4 on, the arena uses **the same brief as the PC arena's
+Q1** — `briefs/neon-survivor-1.md` （霓虹弹幕幸存者： dash with i-frames, XP
+gems with magnet pickup, three-choice upgrade cards, ≥3 enemy types,
+procedural Web Audio SFX, strict no-external-resources red lines) — so results
+are comparable across the two arenas and submissions can be listed side by
+side. The checker (`tools/check.js`) grew from 9 to 17 checks to cover the
+unified brief's statically verifiable requirements; matches 1–3 keep their
+original 9-check records.
+
 ## How Archil is used
 
 | Archil primitive | Role in the arena |

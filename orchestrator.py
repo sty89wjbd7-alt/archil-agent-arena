@@ -407,7 +407,7 @@ def main():
         print(line, flush=True)
         log_lines.append(line)
 
-    brief_path = os.path.join(HERE, "briefs", "neon-swarm-1.md")
+    brief_path = os.path.join(HERE, "briefs", "neon-survivor-1.md")
     with open(brief_path, encoding="utf-8") as f:
         brief_text = f.read()
     with open(os.path.join(HERE, "tools", "check.js"), encoding="utf-8") as f:
@@ -427,7 +427,7 @@ def main():
     except Exception as e:
         log(f"wait_until_ready note: {e}")
 
-    disk.put_object("briefs/neon-swarm-1.md", brief_text)
+    disk.put_object("briefs/neon-survivor-1.md", brief_text)
     disk.put_object("tools/check.js", checker_js)
     log("brief + checker uploaded to disk")
 
@@ -484,7 +484,7 @@ def main():
 
         entries = sorted(results, key=lambda e: (-(e.get("score") or {}).get("passed", 0), -e["bytes"]))
         leaderboard = {
-            "brief": "neon-swarm-1",
+            "brief": "neon-survivor-1",
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "entries": [
                 {k: e[k] for k in ("slug", "model", "transport", "steps", "usage", "wall_seconds", "bytes", "finished", "finish_note", "score")}

@@ -152,7 +152,7 @@ def main():
     if disk is None:
         raise SystemExit("agent-arena disk not found")
     log(f"disk agent-arena id={disk.id}")
-    with open(os.path.join(HERE, "briefs", "neon-swarm-1.md"), encoding="utf-8") as f:
+    with open(os.path.join(HERE, "briefs", "neon-survivor-1.md"), encoding="utf-8") as f:
         brief_text = f.read()
 
     sb = None
@@ -212,7 +212,7 @@ def main():
 
         # workdir + brief
         workdir = f"/mnt/arena/submissions/{SLUG}"
-        code, out = sb_exec(sb, f"mkdir -p {workdir} && cp /mnt/arena/briefs/neon-swarm-1.md {workdir}/BRIEF.md && ls -la {workdir}",
+        code, out = sb_exec(sb, f"mkdir -p {workdir} && cp /mnt/arena/briefs/neon-survivor-1.md {workdir}/BRIEF.md && ls -la {workdir}",
                             timeout=120)
         log(f"workdir prep exit={code}: {out.strip()[:200]!r}")
 
