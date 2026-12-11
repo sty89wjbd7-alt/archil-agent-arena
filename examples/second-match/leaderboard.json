@@ -1,0 +1,156 @@
+{
+  "brief": "neon-swarm-1",
+  "generated_at": "2026-12-10T19:30:35+0000",
+  "entries": [
+    {
+      "slug": "claude-haiku-5-5-kiro",
+      "model": "claude-haiku-5.5",
+      "transport": "kiro-cli",
+      "agent_mode": "in-sandbox-kiro",
+      "steps": 4,
+      "steps_note": "4 model turns counted from the ACP stream-json log: 3 tool calls (list+read BRIEF.md, write index.html, verify) plus the final summary turn. kiro-cli exposes no maxSteps knob, so the run was bounded by a 1200s wall-clock fuse; it finished on its own in 180.6s.",
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "usage_note": "kiro-cli does not expose cumulative token counts. Cost is metered in credits: 0.2642 credits in the run's own metering metadata; account-level usage snapshots taken immediately before/after the solo run differ by 0.27 credits (entirely from the kiroween2-6 pool). Peak context occupancy was 4.46% of the model's 1M context window.",
+      "kiro_credits_delta": 0.27,
+      "kiro_metering_credits": 0.2642,
+      "kiro_usage_pools_delta": {
+        "Credit": 0,
+        "kiroween2-6": 0.27,
+        "Kiro re:Invent bonus credits": 0.0,
+        "Trial credits": 0.0
+      },
+      "sandbox": {
+        "id": "01a2616a-a2fc-7aa8-a8db-9c4afe5d7f03",
+        "created_at": "2026-12-10T19:25:08+0000",
+        "destroyed_at": "2026-12-10T19:28:40+0000",
+        "spec": "node:22-bookworm, 1 vCPU / 2 GiB",
+        "archil_rate_note": "Archil Developer rates: $0.055/vCPU-hour + $0.020/GiB-hour = $0.095/hour for this spec; 212s of sandbox life ~= $0.006."
+      },
+      "wall_seconds": 180.6,
+      "bytes": 21749,
+      "finished": true,
+      "finish_note": "kiro_run_finished_success_end_turn",
+      "score": {
+        "path": "/mnt/arena/submissions/claude-haiku-5-5-kiro/index.html",
+        "exists": true,
+        "bytes": 21749,
+        "checks": {
+          "file_exists": true,
+          "min_size_3000_bytes": true,
+          "has_canvas": true,
+          "has_game_loop": true,
+          "no_external_resources": true,
+          "has_score": true,
+          "has_game_over": true,
+          "has_input_handling": true,
+          "has_restart": true
+        },
+        "passed": 9,
+        "total": 9
+      }
+    },
+    {
+      "slug": "xing41-preview",
+      "model": "xing4.1-preview",
+      "transport": "teleai",
+      "steps": 8,
+      "usage": {
+        "prompt_tokens": 84865,
+        "completion_tokens": 16970,
+        "total_tokens": 101835
+      },
+      "wall_seconds": 131.7,
+      "bytes": 20142,
+      "finished": true,
+      "finish_note": "model_declared_done",
+      "score": {
+        "path": "/mnt/arena/submissions/xing41-preview/index.html",
+        "exists": true,
+        "bytes": 20142,
+        "checks": {
+          "file_exists": true,
+          "min_size_3000_bytes": true,
+          "has_canvas": true,
+          "has_game_loop": true,
+          "no_external_resources": true,
+          "has_score": true,
+          "has_game_over": true,
+          "has_input_handling": true,
+          "has_restart": true
+        },
+        "passed": 9,
+        "total": 9
+      }
+    },
+    {
+      "slug": "deepseek-v41-flash",
+      "model": "deepseek-v4.1-flash",
+      "transport": "opencode",
+      "steps": 15,
+      "usage": {
+        "prompt_tokens": 503568,
+        "completion_tokens": 47262,
+        "total_tokens": 550830
+      },
+      "wall_seconds": 357.5,
+      "bytes": 29011,
+      "finished": true,
+      "finish_note": "step_limit",
+      "score": {
+        "path": "/mnt/arena/submissions/deepseek-v41-flash/index.html",
+        "exists": true,
+        "bytes": 29011,
+        "checks": {
+          "file_exists": true,
+          "min_size_3000_bytes": true,
+          "has_canvas": true,
+          "has_game_loop": true,
+          "no_external_resources": true,
+          "has_score": true,
+          "has_game_over": true,
+          "has_input_handling": true,
+          "has_restart": false
+        },
+        "passed": 8,
+        "total": 9
+      }
+    },
+    {
+      "slug": "xing40-29b",
+      "model": "xing4.0-29b-a4b",
+      "transport": "teleai",
+      "steps": 15,
+      "usage": {
+        "prompt_tokens": 291420,
+        "completion_tokens": 25040,
+        "total_tokens": 316460
+      },
+      "wall_seconds": 384.8,
+      "bytes": 12245,
+      "finished": true,
+      "finish_note": "step_limit",
+      "score": {
+        "path": "/mnt/arena/submissions/xing40-29b/index.html",
+        "exists": true,
+        "bytes": 12245,
+        "checks": {
+          "file_exists": true,
+          "min_size_3000_bytes": true,
+          "has_canvas": true,
+          "has_game_loop": false,
+          "no_external_resources": true,
+          "has_score": true,
+          "has_game_over": true,
+          "has_input_handling": true,
+          "has_restart": false
+        },
+        "passed": 7,
+        "total": 9
+      }
+    }
+  ]
+}
