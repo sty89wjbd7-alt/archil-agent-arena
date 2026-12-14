@@ -87,6 +87,31 @@ side. The checker (`tools/check.js`) grew from 9 to 17 checks to cover the
 unified brief's statically verifiable requirements; matches 1–3 keep their
 original 9-check records.
 
+## Match 4 — the unified brief, and what a fuse does
+
+Match 4 is the first run on the unified brief `neon-survivor-1`, scored by the
+17-check checker, same in-sandbox Kiro CLI mode: `claude-opus-5.5`, effort
+`max`.
+
+- **First run:** bounded by a 1,800 s wall-clock fuse. Opus wrote in chunks
+  after long thinking; the file first landed ~26 minutes in and was still
+  incomplete when the fuse fired — killed mid-write at **12/17** on a
+  52,939-byte partial file (60.27 credits).
+- **Rerun:** same conditions, fuse raised to 3,600 s. It **finished on its
+  own in 3,572.1 s** — 28 s before the fuse — with a complete
+  **127,164-byte** single-file game scoring **16/17** (141.10 credits). The
+  one failed check, `has_score`, is a checker keyword false negative: the
+  HUD tracks kills/wave/level and never uses the literal word "score". The
+  official score stands at 16/17, recorded as-is.
+- Same writing style, same landing rhythm — the only variable changed was
+  the fuse. The extra 30 minutes covered exactly the main loop, input,
+  settlement screen, and final fix-ups: on a brief this size, the fuse *is*
+  the result.
+
+See `examples/fourth-match/` for the finished game and the run summary.
+Match 4 keeps its own 17-check board; it is not merged into the matches 1–3
+leaderboard.
+
 ## How Archil is used
 
 | Archil primitive | Role in the arena |
@@ -109,6 +134,7 @@ tools/check.js       # zero-dependency static checker (runs in a sandbox)
 examples/first-match/  # the recorded first match: leaderboard, scoreboard, all 3 games
 examples/second-match/ # the recorded second match: combined leaderboard, scoreboard, the Kiro game
 examples/third-match/  # the recorded third match: combined leaderboard, scoreboard, the opus game
+examples/fourth-match/ # match 4 (unified brief, 17 checks): opus survivor game + run summary
 results/             # local copies of submissions + leaderboard after a run (gitignored)
 ```
 
